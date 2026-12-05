@@ -1,0 +1,6 @@
+{
+  "name": "Turbo X Admin",
+  "description": "Companion command-center app to manage Turbo X Game Space configuration, device gifts, promo codes, feedback inbox, and user/admin access via Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
