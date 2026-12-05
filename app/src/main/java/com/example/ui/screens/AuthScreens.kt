@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.auth.attemptAutoSignIn
+import com.example.auth.getAppSigningSha1
 import com.example.auth.onGoogleSignInClicked
 import com.example.ui.components.ActionMessageBanner
 import com.example.ui.components.CommandCard
@@ -63,6 +64,7 @@ fun AuthScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
+    val appSha1 = remember(context) { getAppSigningSha1(context) }
 
     var isLoading by remember { mutableStateOf(false) }
     var isAutoSigningIn by remember { mutableStateOf(true) }
@@ -178,6 +180,11 @@ fun AuthScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Text(
+                    text = "APK SHA-1: $appSha1",
+                    style = MonoTextStyle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Spacer(modifier = Modifier.height(4.dp))
                 Button(
                     onClick = {
@@ -195,9 +202,10 @@ fun AuthScreen(
                                 isLoading = false
                                 errorMessage = msg
                             },
-                            onAuthCancelled = {
+                            onAuthCancelled = { detail ->
                                 isLoading = false
-                                errorMessage = context.getString(R.string.auth_cancelled)
+                                val base = context.getString(R.string.auth_cancelled)
+                                errorMessage = if (!detail.isNullOrBlank()) "$base ($detail)" else base
                             },
                         )
                     },
