@@ -145,18 +145,21 @@ fun ControlScreen(
                 globalGiftTitle = remote.globalGiftTitle
             }
 
-            LazyColumn(
-                modifier = modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                item {
+            Column(modifier = modifier.fillMaxSize()) {
+                if (!actionState.validationError.isNullOrBlank() || !actionState.feedbackBanner.isNullOrBlank()) {
                     ActionMessageBanner(
                         errorMessage = actionState.validationError,
                         successMessage = actionState.feedbackBanner,
                         onDismiss = onDismissMessage,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     )
                 }
+
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
 
                 // Live Telemetry Overview Banner
                 item {
@@ -601,6 +604,7 @@ fun ControlScreen(
                         }
                     }
                 }
+            }
             }
         }
     }

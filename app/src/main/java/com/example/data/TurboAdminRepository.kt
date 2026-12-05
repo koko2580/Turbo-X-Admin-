@@ -77,6 +77,24 @@ class TurboAdminRepository(
         val emailMatchesPrimary =
             user.email.equals(AdminValidators.PRIMARY_ADMIN_EMAIL, ignoreCase = true) && user.isEmailVerified
         if (emailMatchesPrimary) {
+            try {
+                val adminDocRef = db.collection("admins").document(user.uid)
+                val existing = adminDocRef.get().await()
+                if (!existing.exists()) {
+                    adminDocRef.set(
+                        mapOf(
+                            "uid" to user.uid,
+                            "email" to user.email.orEmpty(),
+                            "role" to "OWNER",
+                            "addedAt" to FieldValue.serverTimestamp(),
+                        )
+                    ).await()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Best-effort bootstrap only; primary admin email still unlocks UI diagnostics.
+            }
             return Result.success(true)
         }
         val path = "admins/${user.uid}"

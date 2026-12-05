@@ -196,18 +196,21 @@ private fun DeviceGiftsSection(
         AdminValidators.validateDeviceId(deviceId).errorMessage
     } else null
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        item {
+    Column(modifier = Modifier.fillMaxSize()) {
+        if (!actionState.validationError.isNullOrBlank() || !actionState.feedbackBanner.isNullOrBlank()) {
             ActionMessageBanner(
                 errorMessage = actionState.validationError,
                 successMessage = actionState.feedbackBanner,
                 onDismiss = onDismissMessage,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )
         }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
 
         item {
             CommandCard {
@@ -509,6 +512,7 @@ private fun DeviceGiftsSection(
             }
         }
     }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -540,18 +544,21 @@ private fun GiftCodesSection(
         AdminValidators.validateOptionalTargetDeviceId(targetDeviceId).errorMessage
     } else null
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        item {
+    Column(modifier = Modifier.fillMaxSize()) {
+        if (!actionState.validationError.isNullOrBlank() || !actionState.feedbackBanner.isNullOrBlank()) {
             ActionMessageBanner(
                 errorMessage = actionState.validationError,
                 successMessage = actionState.feedbackBanner,
                 onDismiss = onDismissMessage,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )
         }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
 
         item {
             CommandCard {
@@ -783,5 +790,6 @@ private fun GiftCodesSection(
                 }
             }
         }
+    }
     }
 }

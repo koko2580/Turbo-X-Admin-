@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.Forum
@@ -67,6 +68,7 @@ import com.example.auth.authStateFlow
 import com.example.auth.signOutAdmin
 import com.example.data.GeminiThinkingRepository
 import com.example.data.TurboAdminRepository
+import com.example.ui.components.AdminDiagnosticsSheet
 import com.example.ui.screens.AdminVerificationLoadingScreen
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.ControlScreen
@@ -241,6 +243,7 @@ fun CommandCenterShell(
     )
 
     var selectedTab by rememberSaveable { mutableStateOf(AdminTab.CONTROL) }
+    var showDiagnosticsSheet by rememberSaveable { mutableStateOf(false) }
 
     val configState by controlViewModel.configState.collectAsStateWithLifecycle()
     val controlAction by controlViewModel.actionState.collectAsStateWithLifecycle()
@@ -295,6 +298,16 @@ fun CommandCenterShell(
                         }
                     },
                     actions = {
+                        IconButton(
+                            onClick = { showDiagnosticsSheet = true },
+                            modifier = Modifier.testTag("top_bar_diagnostics_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Security,
+                                contentDescription = "Admin Diagnostics",
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                         IconButton(
                             onClick = onSignOut,
                             modifier = Modifier.testTag("top_bar_sign_out_button"),
@@ -431,5 +444,21 @@ fun CommandCenterShell(
                 }
             }
         }
+    }
+
+    if (showDiagnosticsSheet) {
+        val context = LocalContext.current
+        val databaseId = remember(context) {
+            context.applicationContext.getString(R.string.firestore_database_id)
+        }
+        val db = remember(databaseId) {
+            FirebaseFirestore.getInstance(FirebaseApp.getInstance(), databaseId)
+        }
+        AdminDiagnosticsSheet(
+            user = user,
+            db = db,
+            databaseId = databaseId,
+            onDismiss = { showDiagnosticsSheet = false },
+        )
     }
 }
